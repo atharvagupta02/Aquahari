@@ -1,69 +1,60 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MdEdit  , MdDelete } from "react-icons/md";
+import { MdEdit, MdDelete } from "react-icons/md";
 import BlogForm from "./BlogForm";
- import { API } from "../api";
-import {toast} from "react-hot-toast";
+import { API } from "../api";
+import { toast } from "react-hot-toast";
 import axios from "axios";
 
 export default function AllBlogs() {
-   const API_URL = import.meta.env.VITE_APP_API_URL || "http://localhost:8080";
+  const API_URL = import.meta.env.VITE_APP_API_URL || "http://localhost:8080";
   const [showForm, setShowForm] = useState(false);
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [blogs, setBlogs] = useState([]);
-  const [user , setUser] = useState(null);
+  const [user, setUser] = useState(null);
   // const [isAdmin, setIsAdmin] = useState(false);
-  
-  const isAdmin = user?.email === import.meta.env.VITE_ADMIN_EMAIL;;
-  
 
-useEffect(() => {
-  fetchAllBlogs();
-  getLoginUser();
-}, []);
+  const isAdmin = user?.email === import.meta.env.VITE_ADMIN_EMAIL;
 
-const getLoginUser = async () => {
-  try {
-    const token = localStorage.getItem("aqua_token");
+  useEffect(() => {
+    fetchAllBlogs();
+    getLoginUser();
+  }, []);
 
-    const response = await axios.get(
-      `${API_URL}/api/user/getUser`,
-      {
+  const getLoginUser = async () => {
+    try {
+      const token = localStorage.getItem("aqua_token");
+
+      const response = await axios.get(`${API_URL}/api/user/getUser`, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",
         },
-      }
-    );
+      });
 
-    console.log("login user:", response.data);
-    setUser(response?.data?.user);
+      console.log("login user:", response.data);
+      setUser(response?.data?.user);
+    } catch (error) {
+      console.error("Error:", error.response?.data || error.message);
+    }
+  };
 
-  } catch (error) {
-    console.error(
-      "Error:",
-      error.response?.data || error.message
-    );
-  }
-};
+  const fetchAllBlogs = async () => {
+    const res = await API.get("/blogs");
+    setBlogs(res.data);
+  };
 
-const fetchAllBlogs = async () => {
-  const res = await API.get("/blogs");
-  setBlogs(res.data);
-};
+  const handleDelete = async (id) => {
+    await API.delete(`/blogs/${id}`);
+    toast.success("Deleted successfully");
+    fetchAllBlogs();
+  };
 
-const handleDelete = async (id) => {
-  await API.delete(`/blogs/${id}`);
-  toast.success("Deleted successfully");
-  fetchAllBlogs();
-};
-
-const handleEdit = (blog) => {
-  setSelectedBlog(blog);
-  setShowForm(true);
-};
-
+  const handleEdit = (blog) => {
+    setSelectedBlog(blog);
+    setShowForm(true);
+  };
 
   return (
     <div className="relative overflow-hidden">
@@ -138,6 +129,8 @@ const handleEdit = (blog) => {
                 <img
                   src={blog.image_url}
                   alt={blog.title}
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-full max-w-full object-contain transition-transform duration-700 group-hover:scale-105"
                 />
               </div>

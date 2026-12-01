@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import userModel from "../models/userModels";
+import userModel from "../models/userModels.js";
 
 const authUser = async (req, res, next) => {
   try {
@@ -22,8 +22,8 @@ const authUser = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await userModel.findById(decoded.id);
 
-    if(user.email !== process.env.ADMIN_EMAIL){
-        return res.status(401).json({
+    if (user.email !== process.env.ADMIN_EMAIL) {
+      return res.status(401).json({
         success: false,
         message: "No Allowed",
       });

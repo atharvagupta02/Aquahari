@@ -7,6 +7,7 @@ import {
   MdShoppingCart,
   MdPayments,
   MdEventNote,
+  MdEdit,
 } from "react-icons/md";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { MdCampaign } from "react-icons/md";
@@ -22,9 +23,7 @@ const orderPaid = (o) =>
 const orderStatus = (o) => o.deliveryStatus || o.status || "—";
 const orderItems = (o) => {
   if (Array.isArray(o.items) && o.items.length) {
-    return o.items
-      .map((it) => `${it.productName} ×${it.qty}`)
-      .join(", ");
+    return o.items.map((it) => `${it.productName} ×${it.qty}`).join(", ");
   }
   return `${o.productName || "—"} ×${o.qty || 1}`;
 };
@@ -38,16 +37,28 @@ const STATUS_OPTIONS = [
   "Cancelled",
 ];
 
+const CASE_CATEGORIES = [
+  "Native Wildlife Cases",
+  "Exotic Animal Clinical Cases",
+  "Aquatic & Fish Cases",
+  "Severe Trauma & Critical Emergencies",
+  "Complex Medical Cases",
+];
+
 export default function Admin() {
   const [tab, setTab] = useState("overview");
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [news, setNews] = useState([]);
+  const [caseFiles, setCaseFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [showNewsForm, setShowNewsForm] = useState(false);
+  const [showCaseForm, setShowCaseForm] = useState(false);
+  const [selectedCase, setSelectedCase] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [deletingCaseId, setDeletingCaseId] = useState(null);
 
   const token = localStorage.getItem("aqua_token");
   const authHeader = { headers: { Authorization: `Bearer ${token}` } };
@@ -65,7 +76,7 @@ export default function Admin() {
     try {
       const { data } = await axios.get(
         `${API_URL}/api/payment/all-orders`,
-        authHeader
+        authHeader,
       );
       setOrders(data.orders || []);
     } catch (err) {
@@ -80,12 +91,13 @@ export default function Admin() {
     try {
       const { data } = await axios.get(
         `${API_URL}/api/booking/getAllBookings`,
-        authHeader
+        authHeader,
       );
-      // newest first
-      const list = (data.bookings || []).slice().sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-      );
+
+      const list = (data.bookings || [])
+        .slice()
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
       setBookings(list);
     } catch (err) {
       console.error("bookings error", err.response?.data || err.message);
@@ -101,29 +113,49 @@ export default function Admin() {
     }
   };
 
+  const fetchCaseFiles = async () => {
+    try {
+      const { data } = await axios.get(`${API_URL}/api/case-files`);
+      setCaseFiles(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("case files error", err.response?.data || err.message);
+    }
+  };
+
   useEffect(() => {
     (async () => {
       setLoading(true);
-      await Promise.all([fetchProducts(), fetchOrders(), fetchBookings(), fetchNews()]);
+
+      await Promise.all([
+        fetchProducts(),
+        fetchOrders(),
+        fetchBookings(),
+        fetchNews(),
+        fetchCaseFiles(),
+      ]);
+
       setLoading(false);
     })();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleStatusChange = async (orderId, status) => {
-    // optimistic update
     const prev = orders;
+
     setOrders((os) =>
       os.map((o) =>
-        o._id === orderId ? { ...o, status, deliveryStatus: status } : o
-      )
+        o._id === orderId ? { ...o, status, deliveryStatus: status } : o,
+      ),
     );
+
     try {
       const { data } = await axios.patch(
         `${API_URL}/api/payment/order/${orderId}/status`,
         { status },
-        authHeader
+        authHeader,
       );
+
       if (data.success) {
         toast.success(`Order marked ${status}`);
       } else {
@@ -138,11 +170,13 @@ export default function Admin() {
 
   const handleDelete = async (id) => {
     setDeletingId(id);
+
     try {
       const { data } = await axios.delete(
         `${API_URL}/api/product/deleteProduct/${id}`,
-        authHeader
+        authHeader,
       );
+
       if (data.success) {
         toast.success("Product deleted");
         setProducts((prev) => prev.filter((p) => p._id !== id));
@@ -156,8 +190,43 @@ export default function Admin() {
     }
   };
 
+  const handleDeleteCase = async (id) => {
+    setDeletingCaseId(id);
+
+    try {
+      const { data } = await axios.delete(
+        `${API_URL}/api/case-files/${id}`,
+        authHeader,
+      );
+
+      if (data.success) {
+        toast.success("Case file deleted");
+        setCaseFiles((prev) => prev.filter((item) => item._id !== id));
+      } else {
+        toast.error(data.message || "Delete failed");
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Delete failed");
+    } finally {
+      setDeletingCaseId(null);
+    }
+  };
+
+  const handleEditCase = (caseFile) => {
+    setSelectedCase(caseFile);
+    setShowCaseForm(true);
+  };
+
+  const handleAddCase = () => {
+    setSelectedCase(null);
+    setShowCaseForm(true);
+  };
+
   // ---- derived stats ----
-  const revenue = orders.filter(orderPaid).reduce((a, o) => a + orderTotal(o), 0);
+  const revenue = orders
+    .filter(orderPaid)
+    .reduce((a, o) => a + orderTotal(o), 0);
+
   const paidCount = orders.filter(orderPaid).length;
 
   const stats = [
@@ -205,6 +274,7 @@ export default function Admin() {
     { key: "orders", label: "Orders" },
     { key: "bookings", label: "Bookings" },
     { key: "news", label: "News" },
+    { key: "case-files", label: "Case Files" },
   ];
 
   return (
@@ -215,6 +285,7 @@ export default function Admin() {
           <h1 className="text-3xl md:text-4xl font-semibold text-[#1F212E]">
             Admin Panel
           </h1>
+
           {tab === "products" && (
             <button
               onClick={() => setShowForm(true)}
@@ -223,6 +294,7 @@ export default function Admin() {
               + Add Product
             </button>
           )}
+
           {tab === "news" && (
             <button
               onClick={() => setShowNewsForm(true)}
@@ -231,15 +303,24 @@ export default function Admin() {
               + Add News
             </button>
           )}
+
+          {tab === "case-files" && (
+            <button
+              onClick={handleAddCase}
+              className="px-5 py-2.5 rounded-full bg-[#1F212E] text-white hover:bg-[#2b2e3f] transition"
+            >
+              + Add Case File
+            </button>
+          )}
         </div>
 
         {/* TABS */}
-        <div className="flex gap-2 mb-8 border-b border-gray-200">
+        <div className="flex gap-2 mb-8 border-b border-gray-200 overflow-x-auto">
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`px-4 py-2.5 -mb-px border-b-2 text-sm font-medium transition ${
+              className={`px-4 py-2.5 -mb-px border-b-2 text-sm font-medium transition whitespace-nowrap ${
                 tab === t.key
                   ? "border-[#9EC07F] text-[#1F212E]"
                   : "border-transparent text-gray-500 hover:text-[#1F212E]"
@@ -252,7 +333,8 @@ export default function Admin() {
 
         {loading ? (
           <div className="flex items-center gap-3 text-gray-500 py-20 justify-center">
-            <AiOutlineLoading3Quarters className="animate-spin" /> Loading…
+            <AiOutlineLoading3Quarters className="animate-spin" />
+            Loading…
           </div>
         ) : (
           <>
@@ -270,9 +352,11 @@ export default function Admin() {
                       >
                         {s.icon}
                       </div>
+
                       <p className="text-2xl font-semibold text-[#1F212E]">
                         {s.value}
                       </p>
+
                       <p className="text-sm text-gray-500">{s.label}</p>
                     </div>
                   ))}
@@ -281,6 +365,7 @@ export default function Admin() {
                 <h3 className="font-semibold text-[#1F212E] mb-4">
                   Recent Orders
                 </h3>
+
                 <OrdersTable
                   orders={orders.slice(0, 5)}
                   onStatusChange={handleStatusChange}
@@ -289,6 +374,7 @@ export default function Admin() {
                 <h3 className="font-semibold text-[#1F212E] mt-10 mb-4">
                   Recent Bookings
                 </h3>
+
                 <BookingsTable bookings={bookings.slice(0, 5)} />
               </div>
             )}
@@ -299,6 +385,7 @@ export default function Admin() {
                 {products.length === 0 && (
                   <p className="text-gray-500">No products yet.</p>
                 )}
+
                 {products.map((p) => (
                   <div
                     key={p._id}
@@ -309,13 +396,16 @@ export default function Admin() {
                       alt={p.name}
                       className="h-44 w-full object-cover bg-gray-100"
                     />
+
                     <div className="p-4">
                       <h4 className="font-semibold text-[#1F212E] line-clamp-1">
                         {p.name}
                       </h4>
+
                       <p className="text-[#9EC07F] font-semibold mt-1">
                         ₹{productPrice(p)}
                       </p>
+
                       <p className="text-xs text-gray-400 mt-1">
                         {p.variants?.length
                           ? `${p.variants.length} variant(s)`
@@ -343,7 +433,10 @@ export default function Admin() {
 
             {/* ---------- ORDERS ---------- */}
             {tab === "orders" && (
-              <OrdersTable orders={orders} onStatusChange={handleStatusChange} />
+              <OrdersTable
+                orders={orders}
+                onStatusChange={handleStatusChange}
+              />
             )}
 
             {/* ---------- BOOKINGS ---------- */}
@@ -355,6 +448,7 @@ export default function Admin() {
                 {news.length === 0 && (
                   <p className="text-gray-500">No news updates yet.</p>
                 )}
+
                 {news.map((n) => (
                   <div
                     key={n._id}
@@ -367,16 +461,117 @@ export default function Admin() {
                         className="h-44 w-full object-cover bg-gray-100"
                       />
                     )}
+
                     <div className="p-4 flex flex-col flex-grow">
-                      <h4 className="font-semibold text-[#1F212E] mb-2">{n.title}</h4>
+                      <h4 className="font-semibold text-[#1F212E] mb-2">
+                        {n.title}
+                      </h4>
+
                       <p className="text-sm text-gray-600 line-clamp-3 mb-4 flex-grow whitespace-pre-wrap">
                         {n.content}
                       </p>
-                      
+
                       <div className="flex gap-2 text-xs mt-auto pt-4 border-t border-gray-100">
-                         <span className={`px-2 py-1 rounded-md ${n.postedToInstagram ? "bg-pink-50 text-pink-600" : "bg-gray-50 text-gray-400"}`}>IG</span>
-                         <span className={`px-2 py-1 rounded-md ${n.postedToLinkedIn ? "bg-blue-50 text-blue-600" : "bg-gray-50 text-gray-400"}`}>LI</span>
-                         <span className={`px-2 py-1 rounded-md ${n.postedToWhatsApp ? "bg-green-50 text-green-600" : "bg-gray-50 text-gray-400"}`}>WA</span>
+                        <span
+                          className={`px-2 py-1 rounded-md ${
+                            n.postedToInstagram
+                              ? "bg-pink-50 text-pink-600"
+                              : "bg-gray-50 text-gray-400"
+                          }`}
+                        >
+                          IG
+                        </span>
+
+                        <span
+                          className={`px-2 py-1 rounded-md ${
+                            n.postedToLinkedIn
+                              ? "bg-blue-50 text-blue-600"
+                              : "bg-gray-50 text-gray-400"
+                          }`}
+                        >
+                          LI
+                        </span>
+
+                        <span
+                          className={`px-2 py-1 rounded-md ${
+                            n.postedToWhatsApp
+                              ? "bg-green-50 text-green-600"
+                              : "bg-gray-50 text-gray-400"
+                          }`}
+                        >
+                          WA
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ---------- CASE FILES ---------- */}
+            {tab === "case-files" && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {caseFiles.length === 0 && (
+                  <p className="text-gray-500">No case files yet.</p>
+                )}
+
+                {caseFiles.map((item) => (
+                  <div
+                    key={item._id}
+                    className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
+                  >
+                    {item.photographicDocumentation?.[0] ? (
+                      <img
+                        src={item.photographicDocumentation[0]}
+                        alt={item.species}
+                        className="h-44 w-full object-cover bg-gray-100"
+                      />
+                    ) : (
+                      <div className="h-44 w-full bg-gray-100 flex items-center justify-center text-sm text-gray-400">
+                        No case image
+                      </div>
+                    )}
+
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-semibold text-[#9EC07F]">
+                          {item.caseId}
+                        </span>
+
+                        <span className="text-xs text-gray-400">
+                          {item.category}
+                        </span>
+                      </div>
+
+                      <h4 className="font-semibold text-[#1F212E] mt-2">
+                        {item.species}
+                      </h4>
+
+                      <p className="text-sm text-gray-500 line-clamp-3 mt-2">
+                        {item.initialClinicalPresentation}
+                      </p>
+
+                      <div className="flex gap-2 mt-4">
+                        <button
+                          onClick={() => handleEditCase(item)}
+                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-gray-200 text-[#1F212E] hover:bg-gray-50 transition"
+                        >
+                          <MdEdit />
+                          Edit
+                        </button>
+
+                        <button
+                          onClick={() => handleDeleteCase(item._id)}
+                          disabled={deletingCaseId === item._id}
+                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition disabled:opacity-60"
+                        >
+                          {deletingCaseId === item._id ? (
+                            <AiOutlineLoading3Quarters className="animate-spin" />
+                          ) : (
+                            <MdDelete />
+                          )}
+                          Delete
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -404,7 +599,300 @@ export default function Admin() {
           fetchNews={fetchNews}
         />
       )}
+
+      {/* CASE FILE MODAL */}
+      {showCaseForm && (
+        <CaseFileForm
+          editData={selectedCase}
+          onClose={() => {
+            setShowCaseForm(false);
+            setSelectedCase(null);
+          }}
+          fetchCaseFiles={fetchCaseFiles}
+        />
+      )}
     </section>
+  );
+}
+
+function CaseFileForm({ editData, onClose, fetchCaseFiles }) {
+  const [form, setForm] = useState({
+    caseId: editData?.caseId || "",
+    category: editData?.category || "",
+    species: editData?.species || "",
+    initialClinicalPresentation: editData?.initialClinicalPresentation || "",
+    clinicalObservations: editData?.clinicalObservations || "",
+    managementJourney: editData?.managementJourney || "",
+    challenges: editData?.challenges || "",
+    finalOutcome: editData?.finalOutcome || "",
+  });
+
+  const [photos, setPhotos] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (
+      !form.caseId ||
+      !form.category ||
+      !form.species ||
+      !form.initialClinicalPresentation ||
+      !form.clinicalObservations ||
+      !form.managementJourney ||
+      !form.challenges ||
+      !form.finalOutcome
+    ) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const data = new FormData();
+
+      data.append("caseId", form.caseId);
+      data.append("category", form.category);
+      data.append("species", form.species);
+      data.append(
+        "initialClinicalPresentation",
+        form.initialClinicalPresentation,
+      );
+      data.append("clinicalObservations", form.clinicalObservations);
+      data.append("managementJourney", form.managementJourney);
+      data.append("challenges", form.challenges);
+      data.append("finalOutcome", form.finalOutcome);
+
+      photos.forEach((photo) => {
+        data.append("photos", photo);
+      });
+
+      const token = localStorage.getItem("aqua_token");
+
+      const config = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+
+      if (editData?._id) {
+        await axios.put(
+          `${API_URL}/api/case-files/${editData._id}`,
+          data,
+          config,
+        );
+
+        toast.success("Case file updated");
+      } else {
+        await axios.post(`${API_URL}/api/case-files`, data, config);
+
+        toast.success("Case file created");
+      }
+
+      await fetchCaseFiles();
+      onClose();
+    } catch (err) {
+      console.error("case file save error", err.response?.data || err.message);
+
+      toast.error(err.response?.data?.message || "Unable to save case file");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center px-4 py-8">
+      <div className="bg-white w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-xl">
+        <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-semibold text-[#1F212E]">
+              {editData ? "Edit Case File" : "Add Case File"}
+            </h2>
+
+            <p className="text-sm text-gray-500 mt-1">
+              Manage AquaHari Case Files
+            </p>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-900 text-xl"
+          >
+            ×
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <div className="grid md:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-sm font-medium text-[#1F212E] mb-2">
+                Case ID
+              </label>
+
+              <input
+                type="text"
+                name="caseId"
+                value={form.caseId}
+                onChange={handleChange}
+                placeholder="AH-001"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#9EC07F]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-[#1F212E] mb-2">
+                Category
+              </label>
+
+              <select
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 bg-white focus:outline-none focus:border-[#9EC07F]"
+              >
+                <option value="">Select category</option>
+
+                {CASE_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <FormField
+            label="Species"
+            name="species"
+            value={form.species}
+            onChange={handleChange}
+            placeholder="Species identification"
+          />
+
+          <FormTextarea
+            label="Initial Clinical Presentation"
+            name="initialClinicalPresentation"
+            value={form.initialClinicalPresentation}
+            onChange={handleChange}
+          />
+
+          <FormTextarea
+            label="Documented Clinical Observations"
+            name="clinicalObservations"
+            value={form.clinicalObservations}
+            onChange={handleChange}
+          />
+
+          <FormTextarea
+            label="Case Management Journey"
+            name="managementJourney"
+            value={form.managementJourney}
+            onChange={handleChange}
+            placeholder="Describe the treatment and management journey..."
+          />
+
+          <FormTextarea
+            label="Challenges Encountered"
+            name="challenges"
+            value={form.challenges}
+            onChange={handleChange}
+          />
+
+          <div>
+            <label className="block text-sm font-medium text-[#1F212E] mb-2">
+              Photographic Documentation
+            </label>
+
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setPhotos(Array.from(e.target.files || []))}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm"
+            />
+
+            {editData?.photographicDocumentation?.length > 0 && (
+              <p className="text-xs text-gray-500 mt-2">
+                Existing images will remain if no new images are selected.
+              </p>
+            )}
+          </div>
+
+          <FormTextarea
+            label="Final Outcome"
+            name="finalOutcome"
+            value={form.finalOutcome}
+            onChange={handleChange}
+          />
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2.5 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-50 transition"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-5 py-2.5 rounded-full bg-[#1F212E] text-white hover:bg-[#2b2e3f] transition disabled:opacity-60"
+            >
+              {loading ? "Saving..." : editData ? "Update Case" : "Create Case"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function FormField({ label, name, value, onChange, placeholder }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-[#1F212E] mb-2">
+        {label}
+      </label>
+
+      <input
+        type="text"
+        name={name}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#9EC07F]"
+      />
+    </div>
+  );
+}
+
+function FormTextarea({ label, name, value, onChange, placeholder }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-[#1F212E] mb-2">
+        {label}
+      </label>
+
+      <textarea
+        name={name}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        rows={5}
+        className="w-full border border-gray-300 rounded-lg px-3 py-2.5 resize-y focus:outline-none focus:border-[#9EC07F]"
+      />
+    </div>
   );
 }
 
@@ -412,6 +900,7 @@ function OrdersTable({ orders, onStatusChange }) {
   if (!orders?.length) {
     return <p className="text-gray-500">No orders yet.</p>;
   }
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
       <table className="w-full text-sm min-w-[720px]">
@@ -425,6 +914,7 @@ function OrdersTable({ orders, onStatusChange }) {
             <th className="px-4 py-3 font-medium">Status</th>
           </tr>
         </thead>
+
         <tbody>
           {orders.map((o) => (
             <tr key={o._id} className="border-b border-gray-100 last:border-0">
@@ -433,18 +923,22 @@ function OrdersTable({ orders, onStatusChange }) {
                   ? new Date(o.createdAt).toLocaleDateString("en-IN")
                   : "—"}
               </td>
+
               <td className="px-4 py-3">
                 <div className="font-medium text-[#1F212E]">
                   {o.name || "—"}
                 </div>
                 <div className="text-xs text-gray-400">{o.phone || ""}</div>
               </td>
+
               <td className="px-4 py-3 max-w-[240px] text-gray-600">
                 {orderItems(o)}
               </td>
+
               <td className="px-4 py-3 font-semibold text-[#1F212E]">
                 ₹{orderTotal(o)}
               </td>
+
               <td className="px-4 py-3">
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-medium ${
@@ -456,6 +950,7 @@ function OrdersTable({ orders, onStatusChange }) {
                   {orderPaid(o) ? "Paid" : "Pending"}
                 </span>
               </td>
+
               <td className="px-4 py-3 text-gray-600">
                 {onStatusChange ? (
                   <StatusSelect
@@ -478,6 +973,7 @@ function OrdersTable({ orders, onStatusChange }) {
 
 function StatusSelect({ current, onChange }) {
   const known = STATUS_OPTIONS.includes(current);
+
   return (
     <select
       value={known ? current : ""}
@@ -489,6 +985,7 @@ function StatusSelect({ current, onChange }) {
           {current.replace(/_/g, " ")}
         </option>
       )}
+
       {STATUS_OPTIONS.map((s) => (
         <option key={s} value={s}>
           {s}
@@ -508,6 +1005,7 @@ function BookingsTable({ bookings }) {
   if (!bookings?.length) {
     return <p className="text-gray-500">No bookings yet.</p>;
   }
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
       <table className="w-full text-sm min-w-[820px]">
@@ -522,14 +1020,19 @@ function BookingsTable({ bookings }) {
             <th className="px-4 py-3 font-medium">Details</th>
           </tr>
         </thead>
+
         <tbody>
           {bookings.map((b) => (
-            <tr key={b._id} className="border-b border-gray-100 last:border-0 align-top">
+            <tr
+              key={b._id}
+              className="border-b border-gray-100 last:border-0 align-top"
+            >
               <td className="px-4 py-3 whitespace-nowrap text-gray-600">
                 {b.createdAt
                   ? new Date(b.createdAt).toLocaleDateString("en-IN")
                   : "—"}
               </td>
+
               <td className="px-4 py-3">
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${
@@ -541,27 +1044,39 @@ function BookingsTable({ bookings }) {
                   {b.bookingType || "—"}
                 </span>
               </td>
+
               <td className="px-4 py-3">
-                <div className="font-medium text-[#1F212E]">{b.name || "—"}</div>
+                <div className="font-medium text-[#1F212E]">
+                  {b.name || "—"}
+                </div>
+
                 <div className="text-xs text-gray-400">{b.phone || ""}</div>
+
                 {b.email && (
                   <div className="text-xs text-gray-400 truncate max-w-[180px]">
                     {b.email}
                   </div>
                 )}
               </td>
+
               <td className="px-4 py-3 text-gray-600">{planTitle(b.plan)}</td>
+
               <td className="px-4 py-3 whitespace-nowrap text-gray-600">
-                {b.dateTime ? new Date(b.dateTime).toLocaleString("en-IN") : "—"}
+                {b.dateTime
+                  ? new Date(b.dateTime).toLocaleString("en-IN")
+                  : "—"}
               </td>
+
               <td className="px-4 py-3 text-gray-600">
                 {b.city || "—"}
+
                 {b.location ? (
                   <div className="text-xs text-gray-400 max-w-[160px]">
                     {b.location}
                   </div>
                 ) : null}
               </td>
+
               <td className="px-4 py-3 max-w-[240px] text-gray-600 whitespace-pre-line break-words">
                 {b.message || "—"}
               </td>
