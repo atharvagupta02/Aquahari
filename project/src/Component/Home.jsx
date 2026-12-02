@@ -1120,52 +1120,53 @@ const faqs = [
   {
     question: "What is AquaHari?",
     answer:
-      "AquaHari is an online platform providing expert consultation for aquarium fish, turtles, and aquatic pets. We help with tank setup, disease diagnosis, water quality, nutrition, filtration, breeding, and overall pet care.",
+      "AquaHari is a platform dedicated to exotic animal care, knowledge and consultation. We bring together practical experience, educational resources and a network of highly qualified exotic animal veterinarians to support more informed and responsible animal keeping.",
   },
   {
     question: "What services do you provide?",
     answer:
-      "We provide guidance for fish health, turtle care, aquarium setup, pond setup, water parameter management, filtration, cycling, nutrition, equipment selection, and beginner to advanced aquarium guidance.",
+      "We provide personalised consultations, species-specific husbandry guidance, aquarium and aquatic system planning, captive habitat and enclosure guidance, nutritional management advice and support with various animal-care challenges. Our services are designed around the individual requirements of different exotic species.",
+  },
+  {
+    question: "Which animal species do you cover?",
+    answer:
+      "Our coverage includes aquatic animals and ornamental fish, turtles and other reptiles, birds, amphibians and small mammals. We also share educational information relating to wildlife biology and conservation.",
+  },
+  {
+    question: "Do you have qualified exotic animal veterinarians?",
+    answer:
+      "Yes. AquaHari works with a network of highly qualified exotic animal veterinarians, including professionals with specialised knowledge of exotic animal medicine and aquatic animal health. We also maintain professional connections across zoological medicine, animal welfare and wildlife conservation.",
+  },
+  {
+    question: "Can you help with animal health concerns and diseases?",
+    answer:
+      "Yes. We can help you understand animal health concerns, review the information you provide and connect relevant cases with qualified veterinary professionals in our network. Clinical assessment, diagnosis and treatment decisions are handled with appropriate veterinary expertise.",
   },
   {
     question: "How do I book a consultation?",
     answer:
-      "Visit our Consultation page, choose a package, complete the booking process, and we'll contact you at your scheduled time.",
+      "You can connect with us through WhatsApp using the consultation option on our website. Share your animal’s species, your requirements and the type of assistance you are looking for. Our team will guide you through the available consultation options.",
   },
   {
-    question: "Is the consultation online?",
+    question: "Is the consultation conducted online?",
     answer:
-      "Yes. Consultations are conducted online through WhatsApp, Phone Call, or Google Meet depending on the selected package.",
-  },
-  {
-    question: "Do I need to send photos or videos?",
-    answer:
-      "Yes. Clear photos and videos help us understand the issue accurately and provide better recommendations.",
-  },
-  {
-    question: "Can you diagnose fish or turtle diseases?",
-    answer:
-      "We provide expert guidance based on symptoms, images, and videos. However, online consultations cannot replace an in-person examination by a qualified veterinarian when required.",
+      "Yes. Consultations are conducted remotely through WhatsApp and other suitable online communication methods. Depending on the concern, photographs, videos and additional information may be required to understand the animal’s condition, habitat or husbandry arrangements.",
   },
   {
     question: "What information should I provide before a consultation?",
     answer:
-      "Please share aquarium size, water parameters (if available), filtration details, temperature, species, diet, photos, videos, and how long the issue has been occurring.",
+      "Please share the animal’s species, age, approximate weight, feeding history, behavioural observations and any relevant health concerns. For aquatic animals, include aquarium dimensions, water parameters, filtration details and maintenance history. For terrestrial species, enclosure dimensions, temperature gradients, UVB provision, humidity and dietary details may also be required.",
   },
   {
-    question: "Do you recommend medicines?",
+    question: "Do you recommend or prescribe medicines?",
     answer:
-      "Yes. When appropriate, we recommend commonly used aquarium or reptile medications and explain their proper usage.",
+      "Medication selection, prescription and treatment protocols require appropriate veterinary assessment. Where a medical concern is involved, we facilitate relevant veterinary input through our professional network. We do not encourage unsupervised medication or treatment.",
   },
   {
-    question: "Can you help with new aquarium setups?",
+    question:
+      "Do you provide aquarium setup and exotic animal enclosure guidance?",
     answer:
-      "Absolutely. We guide you through tank selection, filtration, substrate, lighting, cycling, aquascaping, stocking, and maintenance.",
-  },
-  {
-    question: "Can you help with turtle care?",
-    answer:
-      "Yes. We provide guidance on habitat setup, UVB lighting, basking, diet, shell health, water quality, and disease prevention.",
+      "Yes. We provide guidance on aquatic system planning, aquarium setup, water chemistry, filtration, enclosure design, thermal gradients, UVB requirements, environmental enrichment and species-specific habitat management. Our objective is to help create environments that better meet the biological and behavioural requirements of the animals being maintained.",
   },
 ];
 
@@ -1502,7 +1503,10 @@ export default function Hero() {
             <h2 className="text-3xl md:text-5xl font-semibold text-[#1F212E]">
               Video Gallery
             </h2>
-            <p className="text-gray-500 mt-2">Real aquarium work & insights</p>
+            <p className="text-gray-500 mt-2">
+              Explore aquatic life, exotic animal husbandry and practical
+              insights.
+            </p>
           </div>
           <p className="hidden md:block text-sm text-gray-400">
             Tap any video to watch with sound

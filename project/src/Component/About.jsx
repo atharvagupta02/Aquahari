@@ -1,549 +1,979 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FaInstagram } from "react-icons/fa";
-import { FaArrowRight, FaPlay } from "react-icons/fa";
-import banner from "./photos/image.png"
-import founder from "./photos/founderimage.jpeg"
-import approch from "./photos/approch.jpeg"
+import {
+  FaArrowRight,
+  FaCheckCircle,
+  FaFish,
+  FaFlask,
+  FaFrog,
+  FaGlobeAsia,
+  FaHeart,
+  FaHospital,
+  FaInstagram,
+  FaLeaf,
+  FaStethoscope,
+  FaUserMd,
+  FaUsers,
+  FaWhatsapp,
+  FaYoutube,
+} from "react-icons/fa";
+import { GiTurtle, GiParrotHead, GiRabbit } from "react-icons/gi";
+import banner from "./photos/image.png";
+// import founder from "./photos/founderimage.jpeg";
+import founder from "./photos/founder01.jpeg";
+import approch from "./photos/approch.jpeg";
+
+// Extra photos that already exist in your photos folder
+import exotic from "./photos/exotic.jpeg";
+import turtle from "./photos/turtle.jpeg";
+import fish from "./photos/fish.jpg";
+import setup from "./photos/setup.jpeg";
+import smallMammal from "./photos/instagram2.jpeg";
+import lizard from "./photos/instagram4.jpeg";
+
+// You don't have bird / amphibian photos yet. When you do:
+//   1. put them in ./photos/
+//   2. uncomment the two import lines
+//   3. replace `null` with the imported name
+// Until then these two cards show an icon instead of a photo.
+// import avian from "./photos/avian.jpeg";
+// import amphibian from "./photos/amphibian.jpeg";
+const avianImage = null;
+const amphibianImage = null;
+
+const YOUTUBE_URL = "https://youtube.com/@aquahariofficial";
+const INSTAGRAM_URL =
+  "https://www.instagram.com/aquahariofficial/?utm_source=ig_web_button_share_sheet";
+const WHATSAPP_URL = "https://wa.me/919044634523";
+
+const SEO_TITLE =
+  "About AquaHari | Exotic Animal Care, Knowledge & Consultation";
+const SEO_DESCRIPTION =
+  "Discover AquaHari, a platform dedicated to exotic animal care, knowledge and consultation, supported by highly qualified exotic animal veterinarians. Explore practical guidance and educational resources covering aquatic life, reptiles, birds, amphibians and small mammals.";
+
+const fadeUp = {
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-60px" },
+  transition: { duration: 0.6 },
+};
+
+const categories = [
+  {
+    title: "Aquatic Life & Fishkeeping",
+    text: "Aquatic animal husbandry, aquarium system planning, water chemistry, environmental parameters, fish behaviour, nutrition, breeding and aquatic health management.",
+    icon: FaFish,
+    tint: "bg-[#e3f4f1] text-[#0d6b61]",
+    image: fish,
+    alt: "A red flowerhorn fish in an AquaHari aquarium",
+  },
+  {
+    title: "Reptiles & Chelonians",
+    text: "Reptilian and chelonian husbandry, thermal gradients, UVB provision, enclosure design, environmental enrichment, dietary formulation and habitat management.",
+    icon: GiTurtle,
+    tint: "bg-[#eaf3dd] text-[#4d7a2a]",
+    image: turtle,
+    alt: "A red-eared slider turtle held in hand",
+  },
+  {
+    title: "Avian Husbandry",
+    text: "Avian nutrition, behavioural ecology, captive environments, enrichment and species-specific management requirements.",
+    icon: GiParrotHead,
+    tint: "bg-[#fdf1d9] text-[#a8741a]",
+    image: avianImage,
+    alt: "A pet bird",
+  },
+  {
+    title: "Amphibians",
+    text: "Amphibian biology, habitat requirements, environmental parameters, water quality and captive husbandry principles.",
+    icon: FaFrog,
+    tint: "bg-[#e3f4f1] text-[#0d6b61]",
+    image: amphibianImage,
+    alt: "An amphibian in its enclosure",
+  },
+  {
+    title: "Small Mammals",
+    text: "Species-specific nutrition, environmental enrichment, behavioural requirements, enclosure management and responsible captive care.",
+    icon: GiRabbit,
+    tint: "bg-[#fbe9e4] text-[#b4543a]",
+    image: smallMammal,
+    alt: "Two guinea pigs resting on straw",
+  },
+  {
+    title: "Wildlife & Conservation",
+    text: "Wildlife biology, conservation awareness, biodiversity, habitat protection and responsible interactions with wildlife.",
+    icon: FaLeaf,
+    tint: "bg-[#eaf3dd] text-[#4d7a2a]",
+    image: lizard,
+    imagePosition: "object-[50%_85%]",
+    alt: "A garden lizard basking on a terracotta pot",
+  },
+];
+
+const storySteps = [
+  {
+    title: "A passion for aquatic life",
+    text: "AquaHari began with a longstanding interest in aquatic life and fishkeeping. What started as a personal passion gradually developed into years of hands-on experience involving aquarium management, fish behaviour, aquatic environments, breeding and the practical challenges of maintaining aquatic systems.",
+  },
+  {
+    title: "12+ years of hands-on learning",
+    text: "With more than 12 years of hands-on experience in aquatic life and fishkeeping, the journey has involved continuous observation, experimentation, research and learning.",
+  },
+  {
+    title: "Beyond aquariums",
+    text: "Over time, this interest expanded into the wider field of exotic animal husbandry. Reptiles, turtles, birds, amphibians and small mammals introduced new areas of biological understanding, species-specific management and responsible captive care.",
+  },
+  {
+    title: "From an interest to a platform",
+    text: "AquaHari evolved from an individual interest into a platform for sharing knowledge, developing practical resources and helping animal keepers understand the requirements of the species they maintain.",
+  },
+  {
+    title: "Today",
+    text: "The platform brings together practical experience, specialised veterinary expertise and professional knowledge exchange across the broader exotic animal field. The journey continues through learning, research and interaction with professionals working across animal health, husbandry, zoological practice and conservation.",
+  },
+];
+
 const missionPoints = [
-    "To simplify fish keeping for beginners",
-    "To share practical and real aquarium knowledge",
-    "To create helpful and easy-to-understand content",
-    "To promote responsible and natural fish care",
-    "To build a strong community of aquarium enthusiasts",
-  ];
-  const points = [
-    "Set up and maintain aquariums",
-    "Understand fish behavior and care",
-    "Learn beginner to advanced fish keeping",
-    "Avoid common mistakes",
-    "Explore natural ways to improve fish health",
-  ];
+  "Promoting species-specific husbandry practices and responsible animal keeping.",
+  "Improving awareness of animal biology, behaviour, nutrition and environmental requirements.",
+  "Sharing educational resources grounded in practical experience, research and continuous learning.",
+  "Making specialised veterinary perspectives more accessible through our professional network.",
+  "Helping keepers understand aquatic systems, captive habitats and environmental management.",
+  "Encouraging informed decisions regarding animal welfare and captive animal management.",
+  "Supporting knowledge exchange between animal keepers, veterinarians, husbandry professionals and conservation specialists.",
+];
 
-  const pointer = [
+const approach = [
+  {
+    n: "01",
+    title: "Practical Experience",
+    text: "Hands-on involvement in aquatic systems and animal keeping provides an understanding of the practical challenges associated with captive animal management. Observation, documentation and experience help connect theoretical knowledge with real-world husbandry practices.",
+  },
+  {
+    n: "02",
+    title: "Scientific & Veterinary Knowledge",
+    text: "We value continuous learning through relevant scientific literature, veterinary and zoological references, established principles of animal biology and professional veterinary perspectives. Our association with highly qualified exotic animal veterinarians strengthens the knowledge base supporting our work. Our aim is to make specialised knowledge understandable and useful for animal keepers.",
+  },
+  {
+    n: "03",
+    title: "Responsible Animal Management",
+    text: "Every species has distinct biological and environmental requirements. We encourage species-appropriate housing, nutritional management, environmental enrichment and responsible husbandry practices that place animal welfare at the centre of captive care.",
+  },
+];
 
-    "Expert care for fish, turtles, reptiles, and exotic pets",
-  
-    "Species-specific husbandry and habitat guidance",
-  
-    "Practical nutrition, health, and well-being support",
-  
-    "Beginner-friendly care guidance for every pet parent",
-  
-    "Support for freshwater and aquatic pet care",
-  
-    "Specialized guidance for reptiles and exotic species",
-  
-    "Care resources for hamsters and small exotic pets",
-  
-    "A growing community focused on responsible pet care",
-  
-  ];
+const network = [
+  { icon: FaUserMd, text: "Highly qualified exotic animal veterinarians" },
+  {
+    icon: FaFish,
+    text: "Certified aquatic veterinarians and aquatic animal health specialists",
+  },
+  {
+    icon: FaStethoscope,
+    text: "Veterinary professionals experienced in reptilian, avian, amphibian and small mammal medicine",
+  },
+  {
+    icon: FaHospital,
+    text: "Zoo veterinarians and zoological medicine professionals",
+  },
+  { icon: FaHeart, text: "Animal welfare specialists and organisations" },
+  { icon: FaLeaf, text: "Wildlife conservation specialists" },
+  { icon: FaGlobeAsia, text: "Zoos and zoological institutions" },
+  {
+    icon: FaUsers,
+    text: "Experienced animal keepers and husbandry practitioners",
+  },
+  {
+    icon: FaFlask,
+    text: "Professionals involved in animal health, nutrition, behaviour and captive management",
+  },
+];
+
+const whyChoose = [
+  {
+    title: "Specialised Veterinary Network",
+    text: "Access to a network of highly qualified exotic animal veterinarians, alongside professionals working in aquatic animal health, zoological medicine and animal welfare.",
+    featured: true,
+  },
+  {
+    title: "Experience in Aquatic Life",
+    text: "More than 12 years of hands-on involvement in fishkeeping, aquarium management and aquatic environments.",
+  },
+  {
+    title: "Species-Specific Understanding",
+    text: "An approach that recognises the distinct biological, nutritional, behavioural and environmental requirements of different animal species.",
+  },
+  {
+    title: "Practical & Research-Oriented Learning",
+    text: "A combination of hands-on experience, continuous learning, relevant scientific literature and practical observation.",
+  },
+  {
+    title: "Professional Knowledge Exchange",
+    text: "Engagement with professionals across exotic animal veterinary medicine, aquatic health, animal welfare, zoological practice and wildlife conservation.",
+  },
+  {
+    title: "Personalised Consultation Support",
+    text: "Guidance focused on individual requirements, including aquatic system planning, captive habitat design and species-specific husbandry considerations.",
+  },
+  {
+    title: "A Commitment to Responsible Husbandry",
+    text: "An emphasis on informed animal keeping, environmental suitability and improved welfare standards.",
+  },
+];
+
 export default function AboutPage() {
+  // Page title + meta description for SEO
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = SEO_TITLE;
+
+    let meta = document.querySelector('meta[name="description"]');
+    const created = !meta;
+    if (created) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "description");
+      document.head.appendChild(meta);
+    }
+    const previousDescription = meta.getAttribute("content");
+    meta.setAttribute("content", SEO_DESCRIPTION);
+
+    return () => {
+      document.title = previousTitle;
+      if (created) meta.remove();
+      else if (previousDescription !== null)
+        meta.setAttribute("content", previousDescription);
+    };
+  }, []);
+
   return (
-    <div className="bg-white text-[#1F212E] overflow-hidden">
+    <div className="overflow-hidden bg-white text-[#1F212E]">
+      {/* 1. HERO */}
+      <section className="relative px-4 py-12 md:px-6 md:py-20">
+        <div className="absolute -top-32 left-1/2 h-[320px] w-[320px] max-w-full -translate-x-1/2 rounded-full bg-[#9EC07F]/20 blur-[120px] md:h-[420px] md:w-[420px]" />
 
-      {/* HERO SECTION */}
-      <section className="relative py-16 md:py-24 px-4 md:px-6 text-center">
-  {/* Glow */}
-  <div className="absolute top-[-120px] left-1/2 -translate-x-1/2 w-[300px] md:w-[400px] h-[300px] md:h-[400px] max-w-full bg-[#9EC07F]/20 blur-[120px] rounded-full"></div>
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1.15fr_1fr] md:gap-12">
+          <motion.div {...fadeUp}>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              Building Better Care for Aquatic &amp; Exotic Pets
+            </p>
 
-  <motion.h1
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    className="text-4xl md:text-6xl font-bold mb-5 relative z-10"
-  >
-    Building Better Care for{" "}
-    <span className="text-[#9EC07F]">Aquatic & Exotic Pets</span>
-  </motion.h1>
+            <h1 className="mt-4 text-4xl font-bold leading-tight text-[#063d3a] md:text-5xl">
+              More Than a Passion. A Commitment to{" "}
+              <span className="text-[#0d6b61]">Better Animal Care.</span>
+            </h1>
 
-  <p className="max-w-3xl mx-auto text-gray-500 text-base md:text-lg leading-7 relative z-10">
-    AquaHari is an expert-led aquatic and exotic pet care platform helping
-    pet parents across India provide better care for their animals through
-    personalized consultation, practical husbandry guidance, health support,
-    and carefully selected products.
-  </p>
+            <div className="mt-6 space-y-4 text-base leading-8 text-gray-600 md:text-lg">
+              <p>
+                AquaHari is a platform dedicated to exotic animal care,
+                knowledge and consultation, bringing together practical
+                experience, specialised veterinary expertise, species-specific
+                husbandry knowledge and continuous learning.
+              </p>
+              <p>
+                From aquatic life and chelonians to reptiles, birds, amphibians
+                and small mammals, our focus is on understanding the biological,
+                behavioural, nutritional and environmental requirements of
+                different animal species.
+              </p>
+              <p>
+                With a network of highly qualified exotic animal veterinarians
+                and professionals from relevant fields, AquaHari brings together
+                practical knowledge and specialised perspectives to encourage
+                informed decisions and more responsible standards of exotic
+                animal husbandry.
+              </p>
+              <p>
+                Through educational resources, consultation services, practical
+                guidance and professional knowledge exchange, we aim to make
+                better animal care more accessible.
+              </p>
+            </div>
 
-  <div className="relative z-10 mt-8">
-    <h2 className="text-lg md:text-xl font-semibold text-white mb-4">
-      Animals We Help
-    </h2>
+            <p className="mt-6 text-xl font-semibold text-[#063d3a]">
+              Explore. Understand. Care Better.
+            </p>
 
-    <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-gray-400 text-sm md:text-base">
-      <span>🐠 Fish</span>
-      <span>🐢 Turtles</span>
-      <span>🦎 Reptiles</span>
-      <span>🐹 Hamsters</span>
-      <span>🦎 Bearded Dragons</span>
-      <span>🦎 Iguanas</span>
-      <span>🐾 Other Exotic Pets</span>
-    </div>
-  </div>
-</section>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                to="/consultation"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#0d6b61] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#084f49]"
+              >
+                Explore Consultation
+                <FaArrowRight className="text-xs transition group-hover:translate-x-1" />
+              </Link>
+              <a
+                href="#veterinary-network"
+                className="inline-flex items-center rounded-full border border-[#0d6b61]/30 px-6 py-3 text-sm font-semibold text-[#063d3a] transition hover:bg-[#f1f7ee]"
+              >
+                Our Veterinary Network
+              </a>
+            </div>
+          </motion.div>
 
-      {/* STORY SECTION */}
-      <section className="py-16 md:py-24 px-4 md:px-6">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 md:gap-16 items-center">
-
-          {/* IMAGE */}
-          <motion.img
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            src={banner}
-            alt="about"
-            className="rounded-3xl shadow-lg object-cover"
-          />
-
-          {/* TEXT */}
+          {/* Hero image: animals-only crop of exotic.jpeg, edge faded into the page */}
           <motion.div
-  initial={{ opacity: 0, x: 40 }}
-  whileInView={{ opacity: 1, x: 0 }}
->
-  <h2 className="text-3xl md:text-4xl font-semibold mb-6">
-    Our Story
-  </h2>
+            {...fadeUp}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="relative mx-auto w-full max-w-md"
+          >
+            <div
+              className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl"
+              style={{
+                WebkitMaskImage:
+                  "linear-gradient(to right, transparent 0%, #000 22%)",
+                maskImage:
+                  "linear-gradient(to right, transparent 0%, #000 22%)",
+              }}
+            >
+              <img
+                src={exotic}
+                alt="An iguana, bearded dragon, turtle, hamster and flowerhorn fish, showing the range of animals AquaHari covers"
+                className="absolute max-w-none"
+                style={{ width: "166.7%", left: "-66.7%", top: "-16%" }}
+              />
+            </div>
 
-  <p className="text-gray-600 mb-6 leading-relaxed">
-  Aquahari began with a simple passion — a deep interest in aquatic life and the desire to understand fish beyond just keeping them.
+            <div className="absolute -bottom-3 left-2 flex items-center gap-2 rounded-full bg-[#063d3a] px-4 py-2.5 text-xs font-medium text-white shadow-lg md:text-sm">
+              <FaUserMd className="text-[#9EC07F]" />
+              Supported by exotic animal veterinarians
+            </div>
+          </motion.div>
+        </div>
 
-  </p>
-
-  <p className="text-gray-600 mb-6 leading-relaxed">
-  Like many beginners, we faced confusion, mistakes, and challenges while maintaining aquariums. From water issues to fish stress, the journey was full of learning.
-
-  </p>
-
-  <p className="text-gray-600 leading-relaxed">
-  Instead of relying only on random advice, we started exploring, experimenting, and sharing real experiences. <br />That’s how Aquahari was created — not just as a brand, but as a platform to share knowledge, simplify fish keeping, and help others avoid the same mistakes.
-
-Today, Aquahari continues to grow as both a content platform and a trusted name in aquarium care.
-
-
-  </p>
-
-</motion.div>
-
+        {/* Visual link to the sections below */}
+        <div className="relative z-10 mx-auto mt-12 flex max-w-6xl flex-wrap justify-center gap-3">
+          {categories.map((c) => (
+            <a
+              key={c.title}
+              href="#what-we-do"
+              className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-[#063d3a] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <c.icon className="text-[#0d6b61]" />
+              {c.title.replace(" & Fishkeeping", "").replace(" Husbandry", "")}
+            </a>
+          ))}
         </div>
       </section>
 
+      {/* 2. WHAT WE DO */}
+      <section
+        id="what-we-do"
+        className="scroll-mt-28 bg-[#FAFAF8] px-4 py-12 md:px-6 md:py-20"
+      >
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...fadeUp} className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              What We Do
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              Understanding Animals Beyond the Basics
+            </h2>
+            <p className="mt-5 text-base leading-8 text-gray-600 md:text-lg">
+              AquaHari works at the intersection of exotic animal husbandry,
+              aquatic animal management, specialised veterinary knowledge and
+              practical animal care education.
+            </p>
+            <p className="mt-4 text-base leading-8 text-gray-600 md:text-lg">
+              Our work focuses on helping animal keepers better understand
+              species-specific requirements, environmental conditions,
+              nutritional management, behavioural patterns and appropriate
+              captive-care practices.
+            </p>
+          </motion.div>
 
+          <h3 className="mt-12 text-xl font-semibold text-[#063d3a] md:text-2xl">
+            Our areas of interest and educational coverage include:
+          </h3>
 
-      
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((c, i) => (
+              <motion.article
+                key={c.title}
+                {...fadeUp}
+                transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
+                className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              >
+                {c.image ? (
+                  <img
+                    src={c.image}
+                    alt={c.alt}
+                    loading="lazy"
+                    className={`h-48 w-full object-cover ${c.imagePosition || "object-center"}`}
+                  />
+                ) : (
+                  <div
+                    className={`flex h-48 w-full items-center justify-center text-7xl ${c.tint}`}
+                  >
+                    <c.icon />
+                  </div>
+                )}
+                <div className="p-6">
+                  <h4 className="flex items-center gap-2 text-lg font-semibold text-[#063d3a]">
+                    <c.icon className="shrink-0 text-[#0d6b61]" />
+                    {c.title}
+                  </h4>
+                  <p className="mt-2 text-base leading-7 text-gray-600">
+                    {c.text}
+                  </p>
+                </div>
+              </motion.article>
+            ))}
+          </div>
 
-      <section className="w-full py-16 md:py-28 px-4 md:px-6 bg-[#FAFAF8]">
-
-<div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 md:gap-16">
-
-  {/* VISION */}
-  <motion.div
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-  >
-    <h2 className="text-3xl md:text-4xl font-semibold mb-6 text-[#1F212E]">
-      Our Vision
-    </h2>
-
-    <p className="text-gray-600 leading-relaxed text-lg">
-      To become a leading platform in India for aquarium knowledge, fish care education, 
-      and natural aquatic solutions — empowering every pet lover to build healthy 
-      and sustainable aquatic environments.
-    </p>
-  </motion.div>
-
-  {/* MISSION */}
-  <motion.div
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.2 }}
-  >
-    <h2 className="text-3xl md:text-4xl font-semibold mb-6 text-[#1F212E]">
-      Our Mission
-    </h2>
-
-    <div className="space-y-4">
-      {missionPoints.map((point, i) => (
-        <div
-          key={i}
-          className="flex items-start gap-3 bg-white p-4 rounded-xl border border-gray-200 
-                     shadow-sm hover:shadow-md transition"
-        >
-          {/* DOT */}
-          <div className="w-3 h-3 mt-2 rounded-full bg-[#9EC07F]"></div>
-
-          <p className="text-gray-600 text-sm md:text-base">
-            {point}
+          <p className="mt-10 max-w-3xl text-base leading-8 text-gray-600 md:text-lg">
+            Beyond educational content, AquaHari provides consultation and
+            practical guidance, supported by access to specialised veterinary
+            expertise, to help keepers approach animal management with greater
+            understanding.
           </p>
         </div>
-      ))}
-    </div>
-  </motion.div>
+      </section>
 
-</div>
-</section>
-
-
-
-
-<section className="relative w-full py-16 md:py-28 px-4 md:px-6 bg-white overflow-hidden">
-
-      {/* SOFT GREEN GLOW */}
-      <div className="absolute top-[-100px] left-[-100px] w-[300px] h-[300px] max-w-full bg-[#9EC07F]/20 blur-[120px] rounded-full"></div>
-
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 md:gap-16 items-center">
-
-        {/* LEFT – IMAGE */}
-        <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          className="relative"
-        >
-          <img
-            src= {approch}
-            alt="Aquarium"
-            className="rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.12)] object-cover"
-          />
-
-          {/* FLOATING CARD */}
-          <div className="absolute -bottom-6 -right-6 bg-white px-6 py-4 rounded-xl shadow-lg border border-gray-100">
-            <p className="text-sm text-gray-600">
-              Natural • Healthy • Sustainable
+      {/* 3. OUR STORY */}
+      <section className="px-4 py-12 md:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...fadeUp} className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              Our Story
             </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              Where a Passion for Aquatic Life Became a Broader Journey
+            </h2>
+          </motion.div>
+
+          <div className="mt-10 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
+            <ol className="relative space-y-8 border-l-2 border-[#9EC07F]/50 pl-7">
+              {storySteps.map((s, i) => (
+                <motion.li key={s.title} {...fadeUp} className="relative">
+                  <span className="absolute -left-[39px] top-1 h-5 w-5 rounded-full bg-[#9EC07F] ring-4 ring-white" />
+                  <p className="text-xs font-bold tracking-widest text-[#0d6b61]">
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-1 text-xl font-semibold text-[#063d3a]">
+                    {s.title}
+                  </h3>
+                  <p className="mt-2 text-base leading-8 text-gray-600 md:text-lg">
+                    {s.text}
+                  </p>
+                </motion.li>
+              ))}
+            </ol>
+
+            <motion.div {...fadeUp} className="self-start lg:sticky lg:top-32">
+              <img
+                src={approch}
+                alt="The AquaHari fish room with a row of lit aquariums"
+                loading="lazy"
+                className="w-full rounded-3xl object-cover shadow-[0_25px_60px_rgba(0,0,0,0.12)]"
+              />
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <img
+                  src={setup}
+                  alt="An outdoor aquatic setup surrounded by plants"
+                  loading="lazy"
+                  className="h-44 w-full rounded-2xl object-cover shadow-md"
+                />
+                <div className="flex h-44 flex-col items-center justify-center rounded-2xl bg-[#063d3a] p-4 text-center text-white">
+                  <p className="text-4xl font-bold text-[#9EC07F]">12+</p>
+                  <p className="mt-2 text-sm leading-6 text-white/80">
+                    years of hands-on experience in aquatic life
+                  </p>
+                </div>
+              </div>
+            </motion.div>
           </div>
-        </motion.div>
+        </div>
+      </section>
 
-        {/* RIGHT – TEXT */}
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-        >
-          <h2 className="text-3xl md:text-5xl font-semibold text-[#1F212E] mb-6">
-            Our Approach
-          </h2>
+      {/* 4. VISION & MISSION */}
+      <section className="bg-[#FAFAF8] px-4 py-12 md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-16">
+          <motion.div {...fadeUp}>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              Our Vision
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              Raising the Standard of Exotic Animal Husbandry
+            </h2>
 
-          <p className="text-lg text-gray-600 leading-relaxed mb-6">
-            We believe fish keeping should be{" "}
-            <span className="text-[#1F212E] font-medium">simple</span>,{" "}
-            <span className="text-[#1F212E] font-medium">informed</span>, and{" "}
-            <span className="text-[#9EC07F] font-medium">natural</span>.
-          </p>
-
-          <p className="text-gray-600 leading-relaxed mb-6">
-            Through our content, we focus on real experiences, practical tips, and
-            methods that actually work. Instead of complicated theories, we provide
-            clear and useful guidance that anyone can follow.
-          </p>
-
-          <p className="text-gray-600 leading-relaxed">
-            Our goal is to help you build an aquarium that is not only{" "}
-            <span className="text-[#9EC07F] font-medium">beautiful</span>, but also{" "}
-            <span className="text-[#1F212E] font-medium">healthy</span> and{" "}
-            <span className="text-[#1F212E] font-medium">sustainable</span>.
-          </p>
-        </motion.div>
-
-      </div>
-    </section>
-
-
-    {/* Founder */}
-    <section className="relative w-full py-16 md:py-28 px-4 md:px-6 bg-[#FAFAF8] overflow-hidden">
-
-      {/* SOFT GLOW */}
-      <div className="absolute top-[-100px] right-[-100px] w-[300px] h-[300px] max-w-full bg-[#9EC07F]/20 blur-[120px] rounded-full"></div>
-
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 md:gap-16 items-center">
-
-        {/* LEFT – IMAGE */}
-        <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-        >
-          <img
-            src={founder}
-            alt="Owner"
-            className="rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.12)] object-cover"
-          />
-        </motion.div>
-
-        {/* RIGHT – TEXT */}
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-        >
-          <h2 className="text-3xl md:text-5xl font-semibold text-[#1F212E] mb-6">
-            About the Founder
-          </h2>
-
-          <p className="text-lg text-gray-600 leading-relaxed mb-6">
-            I am a dedicated biology student and aquatic enthusiast with over{" "}
-            <span className="text-[#9EC07F] font-medium">12 years of hands-on experience</span>.
-            My journey began at the age of 7, driven by a deep curiosity and passion for aquatic life.
-          </p>
-
-          <p className="text-gray-600 leading-relaxed mb-6">
-            Over the years, I have developed strong expertise in aquatic animals,
-            reptiles, and especially turtles. I specialize in diagnosing and treating
-            fish and turtle diseases, maintaining optimal water parameters, and
-            ensuring a healthy aquatic ecosystem.
-          </p>
-
-          <p className="text-gray-600 leading-relaxed mb-6">
-            I also have extensive experience in fish breeding, understanding species
-            behavior, and creating ideal environments for growth and reproduction.
-            My approach combines scientific knowledge with real-world experience.
-          </p>
-
-          <p className="text-gray-600 leading-relaxed">
-            This is not just a hobby — it’s a long-term commitment to understanding
-            and caring for aquatic life at a deeper level.
-          </p>
-
-          {/* EXPERIENCE BADGE */}
-          <div className="mt-8 inline-block px-6 py-3 rounded-full bg-[#1F212E] text-white text-sm">
-            12+ Years Experience in Aquatics
-          </div>
-
-        </motion.div>
-
-      </div>
-    </section>
-
-
-
-    <section className="relative w-full py-16 md:py-28 px-4 md:px-6 bg-[#FAFAF8] overflow-hidden">
-
-      {/* SOFT GLOW */}
-      <div className="absolute top-[-100px] right-[-100px] w-[300px] h-[300px] max-w-full bg-[#9EC07F]/20 blur-[120px] rounded-full"></div>
-
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 md:gap-16 items-center">
-
-        {/* LEFT – TEXT */}
-        <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-        >
-          <h2 className="text-3xl md:text-5xl font-semibold text-[#1F212E] mb-6">
-            What We Do
-          </h2>
-
-          <p className="text-lg text-gray-600 leading-relaxed mb-6">
-            Aquahari is more than just a website. We create meaningful, practical
-            content that helps you build and maintain healthy aquatic environments
-            with confidence.
-          </p>
-
-          <p className="text-gray-600 leading-relaxed">
-            We also share real-life aquarium experiences, tips, and insights —
-            helping you learn what truly works, not just theory.
-          </p>
-        </motion.div>
-
-        {/* RIGHT – CARDS */}
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-        >
-          {points.map((item, i) => (
-            <div
-              key={i}
-              className="group bg-white p-5 rounded-2xl border border-gray-200 
-                         shadow-sm hover:shadow-md transition duration-300"
-            >
-              {/* ICON DOT */}
-              <div className="w-3 h-3 bg-[#9EC07F] rounded-full mb-3"></div>
-
-              <p className="text-gray-700 text-sm leading-relaxed">
-                {item}
+            <div className="mt-6 space-y-4 border-l-4 border-[#9EC07F] pl-5 text-base leading-8 text-gray-600 md:text-lg">
+              <p>
+                Our vision is to contribute towards a more informed and
+                responsible approach to exotic animal keeping in India.
+              </p>
+              <p>
+                We aim to develop AquaHari into a trusted platform where
+                practical experience, scientific understanding and specialised
+                veterinary knowledge come together to improve awareness of
+                species-specific husbandry requirements.
+              </p>
+              <p>
+                We believe responsible animal management begins with
+                understanding an animal’s biology, behavioural ecology,
+                nutritional requirements and environmental needs.
+              </p>
+              <p>
+                Through accessible education, professional collaboration and
+                continuous knowledge development, we aspire to contribute
+                towards better animal welfare and improved standards of captive
+                animal management.
               </p>
             </div>
-          ))}
-        </motion.div>
+          </motion.div>
 
-      </div>
-    </section>
+          <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.1 }}>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              Our Mission
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              Knowledge That Leads to Better Care
+            </h2>
+            <p className="mt-5 text-base leading-8 text-gray-600 md:text-lg">
+              Our mission is to make reliable and practical knowledge about
+              exotic animal husbandry more accessible to animal keepers. We work
+              towards this through:
+            </p>
 
+            <ul className="mt-5 space-y-3">
+              {missionPoints.map((point) => (
+                <li key={point} className="flex items-start gap-3">
+                  <FaCheckCircle className="mt-1.5 shrink-0 text-[#9EC07F]" />
+                  <span className="text-base leading-7 text-gray-700">
+                    {point}
+                  </span>
+                </li>
+              ))}
+            </ul>
 
-    <section className="relative w-full py-16 md:py-28 px-4 md:px-6 bg-white overflow-hidden">
+            <p className="mt-6 text-base font-medium leading-8 text-[#063d3a] md:text-lg">
+              Our objective is to make animal care more informed, responsible
+              and focused on the actual requirements of each species.
+            </p>
+          </motion.div>
+        </div>
+      </section>
 
-{/* SOFT GREEN GLOW */}
-<div className="absolute bottom-[-120px] left-1/2 -translate-x-1/2 w-[320px] h-[320px] max-w-full bg-[#9EC07F]/20 blur-[120px] rounded-full"></div>
+      {/* 5. OUR APPROACH */}
+      <section className="px-4 py-12 md:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...fadeUp} className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              Our Approach
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              Experience. Knowledge. Responsible Care.
+            </h2>
+            <p className="mt-5 text-base leading-8 text-gray-600 md:text-lg">
+              At AquaHari, we believe effective animal husbandry requires more
+              than generalised care instructions. It requires an understanding
+              of species-specific biology, environmental conditions, behavioural
+              requirements, nutritional management and animal health. Our
+              approach is built around three interconnected principles.
+            </p>
+          </motion.div>
 
-<div className="max-w-3xl mx-auto text-center">
+          <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-gray-200">
+            {approach.map((a, i) => (
+              <motion.div
+                key={a.n}
+                {...fadeUp}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="md:px-8 md:first:pl-0 md:last:pr-0"
+              >
+                <p className="text-5xl font-bold text-[#9EC07F]/60">{a.n}</p>
+                <h3 className="mt-3 text-xl font-semibold text-[#063d3a]">
+                  {a.title}
+                </h3>
+                <p className="mt-3 text-base leading-8 text-gray-600">
+                  {a.text}
+                </p>
+              </motion.div>
+            ))}
+          </div>
 
-  {/* TITLE */}
-  <motion.h2
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    className="text-3xl md:text-5xl font-semibold text-[#1F212E] mb-6"
-  >
-    Our Community
-  </motion.h2>
+          <p className="mt-10 text-base italic text-gray-500">
+            We continue to develop our understanding through practical work,
+            research and professional knowledge exchange.
+          </p>
+        </div>
+      </section>
 
-  {/* TEXT */}
-  <motion.p
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.1 }}
-    className="text-lg text-gray-600 leading-relaxed mb-6"
-  >
-    Aquahari is a growing community of people who truly care about{" "}
-    <span className="text-[#9EC07F] font-medium">aquatic life</span>.
-  </motion.p>
+      {/* 6. VETERINARY EXPERTISE & PROFESSIONAL NETWORK */}
+      <section
+        id="veterinary-network"
+        className="scroll-mt-28 bg-[#063d3a] px-4 py-14 text-white md:px-6 md:py-24"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            <motion.div {...fadeUp}>
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#9EC07F] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#063d3a]">
+                <FaStethoscope />
+                Veterinary Expertise
+              </span>
 
-  <motion.p
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.2 }}
-    className="text-gray-600 leading-relaxed mb-10"
-  >
-    Through our content and presence on social platforms, we connect with
-    fish keepers across India — helping them learn, grow, and build better,
-    healthier aquariums together.
-  </motion.p>
+              <h2 className="mt-5 text-3xl font-semibold leading-tight md:text-5xl">
+                Specialised Veterinary Expertise. A Wider Professional Network.
+              </h2>
 
-  {/* FOLLOW CARD */}
-  <motion.a
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    whileHover={{ scale: 1.05 }}
-    href="https://www.instagram.com/aquahariofficial/?utm_source=ig_web_button_share_sheet"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="inline-flex items-center gap-4 px-8 py-4 rounded-full 
-               bg-[#1F212E] text-white font-semibold 
-               shadow-md hover:bg-[#2b2e3f] transition"
-  >
-    <FaInstagram className="text-lg" />
-    Follow @AquahariOfficial
-  </motion.a>
+              <div className="mt-6 space-y-4 text-base leading-8 text-white/80 md:text-lg">
+                <p>
+                  Exotic animal health and husbandry require specialised
+                  knowledge. Different species present distinct anatomical,
+                  physiological, nutritional, behavioural and clinical
+                  considerations, making access to relevant expertise
+                  particularly important.
+                </p>
+                <p>
+                  AquaHari works with a network of highly qualified exotic
+                  animal veterinarians who bring specialised veterinary
+                  knowledge and professional experience across exotic animal
+                  medicine.
+                </p>
+                <p>
+                  This multidisciplinary approach supports a more informed
+                  understanding of animal health, clinical considerations,
+                  species-specific management, nutritional requirements and
+                  welfare practices.
+                </p>
+                <p>
+                  From aquatic animal health and reptilian medicine to avian
+                  health, amphibian husbandry and small mammal management, we
+                  value the contribution of qualified professionals and the
+                  importance of specialised knowledge.
+                </p>
+              </div>
 
-</div>
-</section>
+              <p className="mt-6 text-lg font-semibold leading-8 text-[#9EC07F]">
+                Our strength lies in bringing together practical experience,
+                highly qualified exotic animal veterinarians and a wider
+                professional understanding of animal care.
+              </p>
 
+              <Link
+                to="/consultation"
+                className="group mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#063d3a] transition hover:bg-[#9EC07F]"
+              >
+                Consult with our team
+                <FaArrowRight className="text-xs transition group-hover:translate-x-1" />
+              </Link>
+            </motion.div>
 
-
-<section className="relative w-full py-16 md:py-28 px-4 md:px-6 bg-[#FAFAF8] overflow-hidden">
-
-      {/* SOFT GLOW */}
-      <div className="absolute top-[-100px] left-[-100px] w-[300px] h-[300px] max-w-full bg-[#9EC07F]/20 blur-[120px] rounded-full"></div>
-
-      <div className="max-w-6xl mx-auto text-center">
-
-        {/* HEADING */}
-        <motion.h2
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          className="text-3xl md:text-5xl font-semibold text-[#1F212E] mb-12"
-        >
-          Why Choose Aquahari
-        </motion.h2>
-
-        {/* GRID */}
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
-
-          {pointer.map((item, i) => (
             <motion.div
-              key={i}
-              whileHover={{ y: -6 }}
-              className="group bg-white p-6 rounded-2xl border border-gray-200 
-                         shadow-sm hover:shadow-md transition duration-300 text-left"
+              {...fadeUp}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="rounded-3xl border border-white/10 bg-white/5 p-6 md:p-8"
             >
-              {/* TOP LINE ACCENT */}
-              <div className="w-10 h-[3px] bg-[#9EC07F] mb-4 rounded-full"></div>
+              <div className="mb-6 grid grid-cols-4 gap-2 md:gap-3">
+                {[
+                  { src: fish, alt: "A flowerhorn fish in an aquarium" },
+                  { src: turtle, alt: "A turtle held in hand" },
+                  { src: smallMammal, alt: "Guinea pigs resting on straw" },
+                  {
+                    src: lizard,
+                    alt: "A garden lizard on a pot",
+                    pos: "object-[50%_85%]",
+                  },
+                ].map((p) => (
+                  <img
+                    key={p.alt}
+                    src={p.src}
+                    alt={p.alt}
+                    loading="lazy"
+                    className={`h-20 w-full rounded-xl object-cover md:h-28 ${p.pos || ""}`}
+                  />
+                ))}
+              </div>
 
-              <p className="text-gray-700 font-medium leading-relaxed">
-                {item}
+              <h3 className="text-lg font-semibold">
+                Our veterinary network and wider professional associations
+                extend across:
+              </h3>
+
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+                {network.map((n) => (
+                  <li
+                    key={n.text}
+                    className="flex items-start gap-3 rounded-xl bg-white/5 p-4"
+                  >
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#9EC07F]/20 text-[#9EC07F]">
+                      <n.icon />
+                    </span>
+                    <span className="text-sm leading-6 text-white/90 md:text-base">
+                      {n.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-6 text-base leading-7 text-white/70">
+                Through these professional relationships, AquaHari brings
+                together practical husbandry knowledge and specialised
+                veterinary perspectives.
               </p>
             </motion.div>
-          ))}
-
+          </div>
         </div>
+      </section>
 
-      </div>
-    </section>
+      {/* 7. COMMUNITY */}
+      <section className="px-4 py-12 md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+          <motion.div {...fadeUp}>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              Our Community
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              A Growing Community of Animal Enthusiasts
+            </h2>
+            <p className="mt-5 text-base leading-8 text-gray-600 md:text-lg">
+              AquaHari is also an educational community built around curiosity,
+              practical learning and responsible animal keeping.
+            </p>
+            <p className="mt-4 text-base leading-8 text-gray-600 md:text-lg">
+              Through digital platforms, we share information about aquatic
+              life, exotic animal husbandry, animal behaviour, environmental
+              management and species-specific care requirements. Our community
+              includes aquarium hobbyists, exotic animal keepers, enthusiasts
+              and people interested in learning more about the biological and
+              husbandry requirements of different species.
+            </p>
 
+            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              <a
+                href={YOUTUBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              >
+                <FaYoutube className="text-3xl text-red-500" />
+                <p className="mt-3 text-4xl font-bold text-[#063d3a]">
+                  18,000+
+                </p>
+                <p className="mt-1 text-sm text-gray-500">
+                  YouTube subscribers
+                </p>
+                <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#0d6b61]">
+                  Visit on YouTube
+                  <FaArrowRight className="text-xs transition group-hover:translate-x-1" />
+                </span>
+              </a>
 
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              >
+                <FaInstagram className="text-3xl text-pink-500" />
+                <p className="mt-3 text-4xl font-bold text-[#063d3a]">2,000+</p>
+                <p className="mt-1 text-sm text-gray-500">
+                  Instagram followers
+                </p>
+                <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#0d6b61]">
+                  Follow on Instagram
+                  <FaArrowRight className="text-xs transition group-hover:translate-x-1" />
+                </span>
+              </a>
+            </div>
 
-      {/* CTA */}
-      <section className="relative w-full py-20 md:py-32 px-4 md:px-6 overflow-hidden bg-gradient-to-br from-[#F7FFFC] via-[#ECFDF5] to-[#DFF7EE] text-center">
+            <p className="mt-6 text-base leading-8 text-gray-600">
+              We appreciate everyone who follows the journey, shares experiences
+              and contributes to a more informed animal-keeping community.
+            </p>
+          </motion.div>
 
-{/* BACKGROUND GLOWS */}
-<div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[500px] h-[500px] max-w-full bg-[#9EC07F]/25 blur-[150px] rounded-full"></div>
-<div className="absolute bottom-0 right-0 w-[350px] h-[350px] max-w-full bg-[#6EC1A6]/20 blur-[120px] rounded-full"></div>
+          <motion.div
+            {...fadeUp}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="mx-auto w-full max-w-xs"
+          >
+            <img
+              src={banner}
+              alt="AquaHari community artwork: Healthy aquatic life starts here"
+              loading="lazy"
+              className="w-full rounded-3xl object-cover shadow-[0_25px_60px_rgba(0,0,0,0.12)]"
+            />
+          </motion.div>
+        </div>
+      </section>
 
-<div className="relative z-10 max-w-3xl mx-auto">
+      {/* 8. WHY CHOOSE AQUAHARI */}
+      <section className="bg-[#FAFAF8] px-4 py-12 md:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...fadeUp} className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              Why Choose AquaHari?
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              A Broader Perspective on Exotic Animal Care
+            </h2>
+          </motion.div>
 
-  {/* HEADLINE */}
-  <motion.h2
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.8 }}
-    className="text-3xl md:text-5xl font-bold text-[#163B35] leading-tight mb-6"
-  >
-    Give your pet the care it{" "}
-    <span className="text-[#4A9E78]">truly deserves</span>.
-  </motion.h2>
+          <div className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+            {whyChoose.map((w, i) => (
+              <motion.div
+                key={w.title}
+                {...fadeUp}
+                transition={{ duration: 0.5, delay: (i % 2) * 0.08 }}
+                className={
+                  w.featured
+                    ? "flex gap-4 rounded-2xl border border-[#9EC07F] bg-[#f1f7ee] p-6 md:col-span-2"
+                    : "flex gap-4"
+                }
+              >
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                    w.featured
+                      ? "bg-[#063d3a] text-white"
+                      : "bg-[#9EC07F]/30 text-[#063d3a]"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-lg font-semibold text-[#063d3a] md:text-xl">
+                    {w.title}
+                  </h3>
+                  <p className="mt-1.5 text-base leading-7 text-gray-600">
+                    {w.text}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-  {/* SUBTEXT */}
-  <motion.p
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.1 }}
-    className="text-[#5F7D74] text-lg md:text-xl mb-10 leading-relaxed"
-  >
-    Learn, explore, and provide better care for your fish, turtles,
-    reptiles, hamsters, bearded dragons, iguanas, and other exotic pets
-    with expert guidance, trusted products, and practical resources.
-  </motion.p>
+      {/* 9. ABOUT THE FOUNDER */}
+      <section className="px-4 py-12 md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1fr_1.3fr] md:gap-16">
+          <motion.div {...fadeUp} className="relative mx-auto w-full max-w-sm">
+            <img
+              src={founder}
+              alt="Shri Hari Tripathi, founder of AquaHari"
+              className="max-h-[600px] w-full rounded-3xl object-cover object-top shadow-[0_25px_60px_rgba(0,0,0,0.12)]"
+            />
+            <div className="absolute -bottom-4 right-4 rounded-full bg-[#1F212E] px-5 py-2.5 text-sm font-medium text-white shadow-lg">
+              12+ Years in Aquatics
+            </div>
+          </motion.div>
 
-  {/* BUTTONS */}
-  <motion.div
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.2 }}
-    className="flex flex-col sm:flex-row items-center justify-center gap-5"
-  >
+          <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.1 }}>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0d6b61]">
+              About the Founder
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold text-[#063d3a] md:text-4xl">
+              Shri Hari Tripathi
+            </h2>
+            <p className="mt-1 text-base font-medium text-[#0d6b61]">
+              Founder, AquaHari
+            </p>
 
-    {/* PRIMARY */}
-    <a
-      href="/all_blogs"
-      className="group px-8 py-4 rounded-full bg-[#4A9E78] text-white font-semibold
-                 shadow-lg hover:bg-[#3D8968] hover:scale-105 transition-all duration-300
-                 flex items-center gap-2"
-    >
-      Explore Pet Care
-      <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-    </a>
+            <div className="mt-6 space-y-4 text-base leading-8 text-gray-600 md:text-lg">
+              <p>
+                AquaHari was founded by Shri Hari Tripathi, whose journey began
+                with a longstanding interest in aquatic life and fishkeeping.
+              </p>
+              <p>
+                With more than 12 years of hands-on experience in the aquatic
+                field, his work and learning have involved aquarium management,
+                fish behaviour, breeding, aquatic environments and the practical
+                aspects of maintaining aquatic systems. Over time, this interest
+                developed into a broader engagement with exotic animal
+                husbandry, including reptiles, chelonians, birds, amphibians and
+                small mammals.
+              </p>
+              <p>
+                His approach combines practical observation, continuous
+                learning, relevant scientific literature and interaction with
+                highly qualified exotic animal veterinarians and professionals
+                working in aquatic animal health, animal welfare, zoological
+                practice and wildlife conservation.
+              </p>
+              <p>
+                Through AquaHari, he focuses on developing educational
+                resources, sharing practical knowledge and helping animal
+                keepers better understand species-specific husbandry
+                requirements. His interests extend to aquatic system planning,
+                captive habitat design, environmental management, nutritional
+                considerations and the broader principles of responsible animal
+                keeping.
+              </p>
+              <p>
+                For him, AquaHari is not simply a business or a content channel.
+                It is an ongoing journey of learning, sharing knowledge and
+                contributing towards more informed and responsible exotic animal
+                husbandry.
+              </p>
+            </div>
 
-    {/* SECONDARY */}
-    <a
-      href="https://youtube.com/@aquahariofficial"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group px-8 py-4 rounded-full border border-[#4A9E78]/30 bg-white/70
-                 backdrop-blur-md text-[#163B35] font-semibold
-                 hover:bg-white transition-all duration-300
-                 flex items-center gap-2 shadow-md"
-    >
-      Visit Our Channel
-      <FaPlay className="text-[#4A9E78]" />
-    </a>
+            <p className="mt-6 border-l-4 border-[#9EC07F] pl-4 text-lg font-medium text-[#063d3a]">
+              What began with a passion for fishkeeping has become a much
+              broader commitment to the world of exotic animals.
+            </p>
+          </motion.div>
+        </div>
+      </section>
 
-    {/* TERTIARY */}
-    <a
-      href="/consultation"
-      className="text-[#4A9E78] font-semibold hover:text-[#3D8968] transition"
-    >
-      Get Consultation →
-    </a>
+      {/* 10. FINAL CALL TO ACTION */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#F7FFFC] via-[#ECFDF5] to-[#DFF7EE] px-4 pb-28 pt-14 text-center md:px-6 md:py-24">
+        <div className="absolute -top-40 left-1/2 h-[420px] w-[420px] max-w-full -translate-x-1/2 rounded-full bg-[#9EC07F]/25 blur-[140px]" />
 
-  </motion.div>
+        <motion.div {...fadeUp} className="relative z-10 mx-auto max-w-3xl">
+          <h2 className="text-3xl font-bold leading-tight text-[#063d3a] md:text-5xl">
+            Let’s Make Animal Care Better, Together.
+          </h2>
 
-</div>
-</section>
+          <p className="mt-5 text-base leading-8 text-[#3f625a] md:text-lg">
+            Whether you are exploring aquatic life, maintaining an exotic
+            animal, planning a captive habitat or simply looking to expand your
+            knowledge, AquaHari is here to help you learn and make more informed
+            decisions. Explore our educational resources, discover our products
+            or connect with us for personalised consultation support.
+          </p>
 
+          <p className="mt-5 text-lg font-semibold text-[#0d6b61]">
+            Explore. Understand. Care Better.
+          </p>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
+            <Link
+              to="/consultation"
+              className="group inline-flex items-center gap-2 rounded-full bg-[#0d6b61] px-7 py-3.5 font-semibold text-white shadow-lg transition hover:bg-[#084f49]"
+            >
+              Explore Consultation
+              <FaArrowRight className="text-xs transition group-hover:translate-x-1" />
+            </Link>
+            <Link
+              to="/all_products"
+              className="inline-flex items-center rounded-full border border-[#0d6b61]/30 bg-white px-7 py-3.5 font-semibold text-[#063d3a] shadow-md transition hover:bg-[#f1f7ee]"
+            >
+              Visit Our Shop
+            </Link>
+            <Link
+              to="/all_blogs"
+              className="inline-flex items-center rounded-full border border-[#0d6b61]/30 bg-white px-7 py-3.5 font-semibold text-[#063d3a] shadow-md transition hover:bg-[#f1f7ee]"
+            >
+              Explore Educational Content
+            </Link>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-[#0d6b61]">
+            <Link to="/contact" className="transition hover:text-[#084f49]">
+              Contact us
+            </Link>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 transition hover:text-[#084f49]"
+            >
+              <FaWhatsapp />
+              Chat on WhatsApp
+            </a>
+          </div>
+        </motion.div>
+      </section>
     </div>
   );
 }

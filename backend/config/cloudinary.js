@@ -17,7 +17,6 @@
 
 // export { cloudinary, storage };
 
-
 import { v2 as cloudinary } from "cloudinary";
 import { CloudinaryStorage } from "multer-storage-cloudinary";
 
@@ -32,7 +31,7 @@ const storage = new CloudinaryStorage({
   cloudinary,
   params: async (req, file) => {
     return {
-      folder: "products", // 👈 change folder
+      folder: "blogs", // 👈 change folder
       allowed_formats: ["jpg", "png", "jpeg", "webp"],
     };
   },

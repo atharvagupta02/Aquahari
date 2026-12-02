@@ -12,6 +12,7 @@ export default function AllBlogs() {
   const [showForm, setShowForm] = useState(false);
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   // const [isAdmin, setIsAdmin] = useState(false);
 
@@ -41,8 +42,21 @@ export default function AllBlogs() {
   };
 
   const fetchAllBlogs = async () => {
-    const res = await API.get("/blogs");
-    setBlogs(res.data);
+    try {
+      setLoading(true);
+
+      const res = await API.get("/blogs");
+
+      console.log("Blogs API response:", res.data);
+      setBlogs(res.data);
+    } catch (error) {
+      console.error(
+        "Error fetching blogs:",
+        error.response?.data || error.message,
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDelete = async (id) => {
@@ -89,12 +103,16 @@ export default function AllBlogs() {
         </div>
 
         {/* Empty state */}
-        {blogs.length === 0 && (
+        {loading ? (
+          <div className="text-center py-24 text-gray-500">
+            <p className="text-lg font-medium">Loading articles...</p>
+          </div>
+        ) : blogs.length === 0 ? (
           <div className="text-center py-24 text-gray-500">
             <p className="text-lg font-medium">No articles published yet.</p>
             <p className="text-sm mt-1">Please check back soon.</p>
           </div>
-        )}
+        ) : null}
 
         {/* Blog Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-10">
@@ -146,7 +164,7 @@ export default function AllBlogs() {
                 </h3>
 
                 <p className="mt-3 text-sm text-gray-600 line-clamp-3">
-                  {blog.desc}
+                  {blog.description}
                 </p>
 
                 <Link
